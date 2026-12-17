@@ -1,5 +1,6 @@
 // Smoke test of the BUILT app (the e2e build, with its mock wallet and stub chain): it mounts, shows its landmarks, connects the mock
 // wallet through the app's own dialog, lists the gates, and raises no uncaught error.
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { offline } from '@meddleware/frontend-config/look'
 import { E2E_ADDRESS, connectMockWallet } from '@meddleware/frontend-config/wallet'
@@ -25,6 +26,22 @@ test('mounts, connects the mock wallet and lists the gates, without an uncaught 
   await expect(page.getByRole('heading', { level: 3, name: 'Open pass' })).toBeVisible()
   await expect(page.locator('.mw-badge', { hasText: 'Paused' })).toBeVisible()
   expect(errors).toEqual([])
+})
+
+// A gate's settings leave as the documented file (FU-0186): the gate's own id, price and flags, as the chain holds them.
+test("a gate's settings download as a documented JSON file", async ({ page }) => {
+  await offline(page)
+  await page.goto('/')
+  await connectMockWallet(page)
+  await page.getByRole('tab', { name: 'My gates', exact: true }).click()
+  const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3, name: 'Studio pass' }) })
+  const [download] = await Promise.all([page.waitForEvent('download'), card.getByRole('button', { name: 'Download gate settings (JSON)' }).click()])
+  expect(download.suggestedFilename()).toMatch(/^gate-[0-9a-f]{8}-settings\.json$/)
+  const doc = JSON.parse(readFileSync((await download.path()) ?? '', 'utf8')) as { schema: string; nftName: string; priceMist: string; gateId: string }
+  expect(doc.schema).toBe('meddleware.access-gate-settings/1')
+  expect(doc.nftName).toBe('Studio pass')
+  expect(doc.priceMist).toMatch(/^\d+$/)
+  expect(doc.gateId).toMatch(/^0x[0-9a-f]{64}$/)
 })
 
 // Creating a gate: the three steps, the wallet, and the list that follows.

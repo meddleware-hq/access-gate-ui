@@ -7,6 +7,11 @@ Releases before 0.1.37 are recorded in the git history only.
 
 ## [Unreleased]
 
+## [0.1.57] - 2026-12-17
+
+### Added
+- Each gate card has "Download gate settings (JSON)" (FU-0186): the gate's on-chain configuration (price, recipient, uses, soulbound, pause and freeze state, the pass's default look, policy, locked commission) in a documented, versioned file (`meddleware.access-gate-settings/1`, published at meddleware.dev/schemas), with every u64 exact. Public chain state only; built when pressed, nothing stored or sent. An e2e downloads and reads it.
+
 ## [0.1.56] - 2026-12-10
 
 - Moves to the republished testnet packages (`@meddleware/access-gate-client` 0.0.17, `@meddleware/sealed-storage-client` 0.0.30, FU-0244), `@meddleware/frontend-config` 0.0.21 with the documentation lint on, and Playwright 1.66 (FU-0152); the CI font step no longer needs python3.
