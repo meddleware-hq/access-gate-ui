@@ -8,7 +8,7 @@ and manage it — all client-side, signing with their own wallet.
 
 Gates are created under Meddleware's published `access_gate` package, so a 20 bps commission on
 every purchase is structurally routed to the Meddleware treasury on-chain (see
-[access-gate-sui](https://github.com/meddleware-org/access-gate-sui)).
+[access-gate-sui](https://github.com/meddleware-hq/access-gate-sui)).
 
 Served at `sui-access-gate.meddleware.co.uk`. Later it will also be embedded in the main
 Meddleware dashboard alongside the other Sui tools.
