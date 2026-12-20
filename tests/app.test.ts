@@ -8,7 +8,14 @@ const { account } = await vi.hoisted(async () => ({ account: (await import('vue'
 vi.mock('../src/wallet.js', () => ({ useWallet: () => ({ account, disconnect: vi.fn() }) }))
 vi.mock('../src/components/AccessGateView.vue', () => ({ default: { template: '<p class="view">view</p>' } }))
 vi.mock('@meddleware/wallet-adapter', () => ({ WalletModal: { template: '<button class="wallet">Connect wallet</button>' } }))
-vi.mock('../src/config.js', () => ({ explorerNetwork: { value: 'testnet' } }))
+// A network with a recorded deployment, as the client's generated record states it.
+const ID = '0x' + 'cd'.repeat(32)
+vi.mock('../src/config.js', () => ({
+  explorerNetwork: { value: 'testnet' },
+  network: { value: 'testnet' },
+  deployed: { value: true },
+  requireDeployment: () => ({ originalId: ID, publishedAt: ID, generation: 1, version: 3, toolchain: '1.85.2' }),
+}))
 
 import App from '../src/App.vue'
 
@@ -38,5 +45,13 @@ describe('App', () => {
     expect(w.find('header .wallet').exists()).toBe(false)
     expect(w.find('header').text()).toContain('Disconnect')
     account.value = null
+  })
+
+  // The footer says which app version, network and on-chain package the person is using.
+  it('shows the app version, the network and the on-chain generation in the footer', () => {
+    const text = mount(App).find('footer').text()
+    expect(text).toContain('testnet')
+    expect(text).toContain('1 (version 3, built with Sui 1.85.2)')
+    expect(text).toMatch(/Version\s*\S+/)
   })
 })
