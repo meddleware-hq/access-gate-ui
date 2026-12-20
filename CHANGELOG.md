@@ -5,7 +5,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 [Semantic Versioning](https://semver.org/). Before 0.2.0, breaking changes ship as patch releases.
 Releases before 0.1.37 are recorded in the git history only.
 
-## [Unreleased]
+## [0.1.60] - 2026-12-20
+
+### Added
+
+- The footer shows the app version, the network and the on-chain package version (from the generated deployment record of `@meddleware/access-gate-client`).
+- A new pass starts with the Kopimi placeholder name and description (paraphrased, not a licence); the fields stay editable.
+
+### Changed
+
+- Platform packages moved to their latest releases (`@meddleware/access-gate-client` 0.0.20, `@meddleware/ui` 0.1.52, `@meddleware/design-tokens` 0.1.19, `@meddleware/web-utils` 0.0.10, `@meddleware/frontend-config` 0.0.24, `@meddleware/wallet-adapter` 0.0.29).
+- A release reads the green CI result of the tagged commit instead of running the CI again, and GitHub no longer pushes to the private registry. CI cancels superseded runs and skips docs-only pushes.
 
 ## [0.1.59] - 2026-12-19
 

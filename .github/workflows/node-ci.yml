@@ -127,7 +127,7 @@ jobs:
       - name: Lighthouse (accessibility 100, best practices, bundle budgets)
         run: npx lhci autorun
 
-  # Browser tests: the fleet's reusable workflow (the frontend repository, FU-0025): the Playwright version from the lockfile, then one job per project in Playwright's image, with the pinned
+  # Browser tests: the fleet's reusable workflow (the web-foundation repository, FU-0025): the Playwright version from the lockfile, then one job per project in Playwright's image, with the pinned
   # DejaVu fonts. Pinned by the commit of that repository; the workspace's scripts/stale-platform-deps.py reports when the pin is behind (Dependabot cannot, the repository has no release tag for it).
   e2e:
     name: Browser tests
