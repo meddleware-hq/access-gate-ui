@@ -5,10 +5,23 @@ name: Node CI
 on:
   push:
     branches: [main]
+    # A push that only changes prose has nothing for CI to check; a tag on such a commit finds no green run, and the release runs the checks itself (require-green-ci.yml).
+    # Pull requests are not filtered: a skipped required check would leave a pull request waiting forever.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - LICENSE
   pull_request:
     branches: [main]
   # The release workflow runs the same checks on the tagged commit.
   workflow_call:
+
+# A newer push to a pull request replaces the run still going for the older one. Every other run (a push to main, or a release that calls this workflow) has a group of its
+# own, so none is cancelled or left waiting behind another: a release tag reads the result of the exact commit it points at, and the npm and image releases of one tag may
+# each run this workflow at the same time.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('node-ci-pr-{0}', github.event.pull_request.number) || format('node-ci-run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # DO_NOT_TRACK asks the tools run here not to send usage data.
 env:
@@ -114,11 +127,11 @@ jobs:
       - name: Lighthouse (accessibility 100, best practices, bundle budgets)
         run: npx lhci autorun
 
-  # Browser tests: the fleet's reusable workflow (frontend-config, FU-0025): the Playwright version from the lockfile, then one job per project in Playwright's image, with the pinned
-  # DejaVu fonts. Pinned by commit hash with the version in a comment, as every action is, so Dependabot moves it.
+  # Browser tests: the fleet's reusable workflow (the frontend repository, FU-0025): the Playwright version from the lockfile, then one job per project in Playwright's image, with the pinned
+  # DejaVu fonts. Pinned by the commit of that repository; the workspace's scripts/stale-platform-deps.py reports when the pin is behind (Dependabot cannot, the repository has no release tag for it).
   e2e:
     name: Browser tests
-    uses: meddleware-hq/frontend-config/.github/workflows/browser-tests.yml@f370bb28ddd7ee9529b3587427ada7b782e1b9d3 # v0.0.23
+    uses: meddleware-hq/frontend/.github/workflows/browser-tests.yml@8f1d541522fe37e94e7fc79928ca7a6fb640ac85 # a commit of meddleware-hq/frontend
     with:
       label: "Browser tests (five browsers, WCAG 2.2 AA and AAA, reflow, keyboard)"
 
