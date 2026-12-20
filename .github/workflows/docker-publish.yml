@@ -23,7 +23,7 @@ jobs:
     permissions:
       actions: read
       contents: read
-    uses: meddleware-hq/frontend/.github/workflows/require-green-ci.yml@8f1d541522fe37e94e7fc79928ca7a6fb640ac85 # a commit of meddleware-hq/frontend
+    uses: meddleware-hq/web-foundation/.github/workflows/require-green-ci.yml@1592ba8e7f2c9a7a91f32931e57e829907c3e809 # a commit of meddleware-hq/web-foundation
     with:
       workflow: node-ci.yml
       require: false
