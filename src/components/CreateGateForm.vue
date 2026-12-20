@@ -11,6 +11,7 @@ import { buildNewGateTx, errorMessage, executeTx, getPlatformConfig, minimumGate
 import { imageUrlError } from '../validation.js'
 import { GATE_ALLOW_FREE, GATE_POLICY, GATE_POLICY_ERROR, explorerNetwork } from '../config.js'
 import { gatePriceError } from '../gate-price.js'
+import { KOPIMI_PASS_DESCRIPTION, KOPIMI_PASS_NAME } from '../kopimi.js'
 
 // The component's input and event.
 const props = defineProps<{
@@ -26,9 +27,10 @@ const priceSui = ref('0')
 const defaultUses = ref('0')
 const soulbound = ref(false)
 const autoBurnAtZero = ref(false)
-const nftName = ref('')
+// The pass's name and description start as Kopimi placeholder text, which the person replaces (optional, descriptive fields); the image starts empty.
+const nftName = ref(KOPIMI_PASS_NAME)
 const nftImageUrl = ref('')
-const nftDescription = ref('')
+const nftDescription = ref(KOPIMI_PASS_DESCRIPTION)
 const paymentRecipient = ref(props.address)
 
 // The submit state: running, the last error and the last digest.
@@ -143,10 +145,10 @@ async function submit(): Promise<void> {
       <!-- Step 2: how the pass looks (name, image, description). -->
       <fieldset v-else-if="step === 1">
         <legend>Appearance</legend>
-        <UiTextField :id="`${id}-name`" v-model="nftName" label="Pass name" placeholder="My access pass" />
+        <UiTextField :id="`${id}-name`" v-model="nftName" label="Pass name" hint="Starts as a placeholder: replace it with the name of your pass." placeholder="My access pass" />
         <!-- The image must be https or a data:image address; it is checked again on submit. -->
         <UiTextField :id="`${id}-image`" v-model="nftImageUrl" type="url" label="Pass image URL" placeholder="https://…" spellcheck="false" />
-        <UiTextField :id="`${id}-description`" v-model="nftDescription" label="Pass description" placeholder="Grants access to…" />
+        <UiTextField :id="`${id}-description`" v-model="nftDescription" label="Pass description" hint="Starts as a placeholder: say what the pass grants." placeholder="Grants access to…" />
       </fieldset>
 
       <!-- Step 3: soulbound and auto-burn, and the permanent rules this deployment applies. -->

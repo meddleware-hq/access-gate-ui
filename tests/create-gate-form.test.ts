@@ -69,3 +69,37 @@ describe('CreateGateForm with an invalid configured policy (F12)', () => {
     expect(create.attributes('disabled')).toBeUndefined()
   })
 })
+
+// The optional, descriptive fields start as Kopimi placeholder text and the image starts empty; whatever the person types replaces them.
+describe('CreateGateForm placeholder text (Kopimi)', () => {
+  // The pass's name and description start as the Kopimi placeholders, and the image starts empty.
+  it('starts the pass name and description as Kopimi text and leaves the image empty', async () => {
+    const w = mount(CreateGateForm, { props: { address: '0xabc' } })
+    await flushPromises()
+    await w.findAll('button').find((b) => b.text() === 'Next')!.trigger('click')
+    const values = w.findAll('input').map((i) => (i.element as HTMLInputElement).value)
+    expect(values).toContain('Kopimi Pass')
+    expect(values).toContain('Admit the bearer. Copy me.')
+    expect(w.find('input[type="url"]').element).toHaveProperty('value', '')
+  })
+
+  // Creating without editing sends the placeholders; editing sends the person's own text.
+  it('sends the placeholder text when unedited and the typed text when edited', async () => {
+    const w = mount(CreateGateForm, { props: { address: '0xabc' } })
+    await flushPromises()
+    await toLastStep(w)
+    // Both Next clicks passed through step two, so the fields are not in the DOM now; submit as is.
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(buildNewGateTx).toHaveBeenLastCalledWith(expect.objectContaining({ nftName: 'Kopimi Pass', nftDescription: 'Admit the bearer. Copy me.', nftImageUrl: '' }))
+    const again = mount(CreateGateForm, { props: { address: '0xabc' } })
+    await flushPromises()
+    await again.findAll('button').find((b) => b.text() === 'Next')!.trigger('click')
+    const name = again.findAll('input').find((i) => (i.element as HTMLInputElement).value === 'Kopimi Pass')!
+    await name.setValue('Studio pass')
+    await again.findAll('button').find((b) => b.text() === 'Next')!.trigger('click')
+    await again.find('form').trigger('submit')
+    await flushPromises()
+    expect(buildNewGateTx).toHaveBeenLastCalledWith(expect.objectContaining({ nftName: 'Studio pass' }))
+  })
+})
