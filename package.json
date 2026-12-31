@@ -58,14 +58,14 @@
     "@meddleware/ui": "^0.1.52",
     "@meddleware/web-utils": "^0.0.10",
     "@mysten/sui": "^3.1.1",
-    "@mysten/wallet-standard": "^0.22.4",
+    "@mysten/wallet-standard": "^0.23.0",
     "vue": "^3.5.43"
   },
   "peerDependencies": {
     "@meddleware/wallet-adapter": ">=0.0.22 <0.2.0"
   },
   "devDependencies": {
-    "@lhci/cli": "^0.17.0",
+    "@lhci/cli": "^0.18.0",
     "@meddleware/frontend-config": "^0.0.24",
     "@meddleware/wallet-adapter": "^0.0.29",
     "@playwright/test": "~1.66.0",
